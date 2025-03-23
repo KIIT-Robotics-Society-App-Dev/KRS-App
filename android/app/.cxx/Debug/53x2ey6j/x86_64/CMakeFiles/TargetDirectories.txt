@@ -1,0 +1,2 @@
+D:/Society/KRS AppDev/KRS_App_Frontend/KRS-App/android/app/.cxx/Debug/53x2ey6j/x86_64/CMakeFiles/edit_cache.dir
+D:/Society/KRS AppDev/KRS_App_Frontend/KRS-App/android/app/.cxx/Debug/53x2ey6j/x86_64/CMakeFiles/rebuild_cache.dir
