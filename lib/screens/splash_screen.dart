@@ -1,24 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:krs_app/screens/admin_dashboard_screen.dart';
 import 'dart:async';
-
-import 'login_screen.dart';
+// import 'package:shared_preferences/shared_preferences.dart';
+import 'package:krs_app/screens/login_screen.dart';
+import 'package:krs_app/screens/dashboard_screen.dart';
+import 'package:krs_app/services/auth_services.dart';
 
 class SplashScreen extends StatefulWidget {
   @override
   _SplashScreenState createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMixin {
+class _SplashScreenState extends State<SplashScreen>
+    with TickerProviderStateMixin {
   late AnimationController _fadeController;
   late Animation<double> _fadeAnimation;
 
   late AnimationController _scaleController;
-  late Animation<double> _scaleAnimation;
-
   late AnimationController _textController;
   String displayedText = "";
   String fullText = "KIIT ROBOTICS SOCIETY";
   int textIndex = 0;
+  final AuthService _authService = AuthService();
 
   @override
   void initState() {
@@ -29,7 +32,8 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
       vsync: this,
       duration: Duration(seconds: 2),
     );
-    _fadeAnimation = CurvedAnimation(parent: _fadeController, curve: Curves.easeIn);
+    _fadeAnimation =
+        CurvedAnimation(parent: _fadeController, curve: Curves.easeIn);
     _fadeController.forward();
 
     // Zoom-in effect on logo
@@ -58,13 +62,43 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
       _textController.forward();
     });
 
-    Timer(Duration(seconds: 4), () {
+    // Timer(Duration(seconds: 4), () {
+    //   Navigator.pushReplacement(
+    //     context,
+    //     MaterialPageRoute(builder: (context) => LoginPage()),
+    //   );
+    // });
+
+
+    //From This part should not be chaned!!!!
+    _checkLoginStatus();
+  }
+
+  Future<void> _checkLoginStatus() async {
+    await Future.delayed(Duration(seconds: 4));
+    bool isAuthenticated = await _authService.isAuthenticated();
+    bool isAdmin = await _authService.isAdmin();
+
+    if (isAuthenticated) {
+      if (isAdmin) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => AdminDashboardScreen()),
+        );
+      } else {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => DashboardScreen()),
+        );
+      }
+    } else {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (context) => LoginPage()),
       );
-    });
+    }
   }
+  //To this part should not be changed!!!!
 
   @override
   void dispose() {
@@ -123,7 +157,7 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
                 ),
 
                 SizedBox(height: screenWidth * 0.05),
-                
+
                 // Subtitle with fade-in effect
                 Text(
                   'Ideas 💡 that Enlighten',
