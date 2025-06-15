@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:krs_app/providers/attendance_provider.dart';
 import 'package:krs_app/widgets/attendance_header.dart';
-import 'package:krs_app/widgets/attendance_member_field.dart'; // <-- Use the correct import
+import 'package:krs_app/widgets/attendance_member_field.dart';
 import 'package:krs_app/widgets/attendance_search_field.dart';
 
 import 'package:provider/provider.dart';
