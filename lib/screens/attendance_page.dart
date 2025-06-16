@@ -3,7 +3,6 @@ import 'package:krs_app/providers/attendance_provider.dart';
 import 'package:krs_app/widgets/attendance_header.dart';
 import 'package:krs_app/widgets/attendance_member_field.dart';
 import 'package:krs_app/widgets/attendance_search_field.dart';
-
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:skeletonizer/skeletonizer.dart';

@@ -86,7 +86,7 @@ flutter:
 flutter_icons:
   android: true
   ios: true
-  image_path: "assets/logo.png"
+  image_path: "assets/krs_logo_big.png"
   # list giving the asset and other descriptors for the font. For
   # example:
   fonts:
