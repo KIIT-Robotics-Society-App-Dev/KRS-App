@@ -339,7 +339,7 @@ class _MoMViewPageState extends State<MoMViewPage> {
         border: Border.all(color: Colors.grey.withAlpha(128), width: 1),
       ),
       child: DropdownButtonFormField<String>(
-        value: value,
+        initialValue: value,
         dropdownColor: Color(0xff040E1E),
         style: TextStyle(color: Colors.white, fontSize: isTablet ? 14 : 12),
         decoration: InputDecoration(

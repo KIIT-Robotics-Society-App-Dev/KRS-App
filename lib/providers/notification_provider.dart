@@ -29,7 +29,7 @@ class NotificationProvider with ChangeNotifier {
       _isLoading = false;
       _error = e.toString().replaceFirst('Exception: ', '');
       notifyListeners();
-      throw e;
+      rethrow;
     }
   }
 

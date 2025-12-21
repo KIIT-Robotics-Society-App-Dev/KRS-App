@@ -405,7 +405,7 @@ class _EditMoMPageState extends State<EditMoMPage> {
         border: Border.all(color: Colors.grey.withAlpha(128)),
       ),
       child: DropdownButtonFormField<String>(
-        value: _selectedType,
+        initialValue: _selectedType,
         dropdownColor: Color(0xff040E1E),
         style: TextStyle(color: Colors.white, fontSize: isTablet ? 16 : 14),
         decoration: InputDecoration(

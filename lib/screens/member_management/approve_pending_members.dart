@@ -441,7 +441,7 @@ class _ApprovePendingMembersPageState extends State<ApprovePendingMembersPage> {
                     scale: isTablet ? 1.2 : 1.0,
                     child: Switch(
                       value: isApproved,
-                      activeColor: Colors.green,
+                      activeThumbColor: Colors.green,
                       inactiveThumbColor: Colors.grey,
                       inactiveTrackColor: Colors.grey.withAlpha(78),
                       activeTrackColor: Colors.green.withAlpha(78),

@@ -688,7 +688,7 @@ class _UploadMoMPageState extends State<UploadMoMPage> {
         border: Border.all(color: Colors.grey.withAlpha(128)),
       ),
       child: DropdownButtonFormField<String>(
-        value: selectedType,
+        initialValue: selectedType,
         dropdownColor: Color(0xff040E1E),
         style: TextStyle(color: Colors.white, fontSize: isTablet ? 16 : 14),
         decoration: InputDecoration(

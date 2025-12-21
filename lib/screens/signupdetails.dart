@@ -494,7 +494,7 @@ class _DetailsState extends State<Details> {
 
       dropdownColor: Color(0xffE5A122),
       style: TextStyle(color: Colors.white, fontSize: 18),
-      value: selectedValue,
+      initialValue: selectedValue,
       decoration: InputDecoration(
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),

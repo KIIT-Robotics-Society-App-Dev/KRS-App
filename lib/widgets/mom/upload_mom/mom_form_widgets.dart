@@ -190,7 +190,7 @@ class MoMFormWidgets {
     return DropdownButtonFormField<String>(
       iconEnabledColor: Color(0xffE5A122),
       dropdownColor: Color(0xff151E2D),
-      value: selectedType,
+      initialValue: selectedType,
       style: AppTextStyles.inputStyle,
       decoration: AppInputDecoration.getInputDecoration('Select Meeting Type'),
       autofocus: false,

@@ -210,7 +210,7 @@ class _AttendanceViewPageState extends State<AttendanceViewPage> {
                         ),
                         child: DropdownButtonFormField<String>(
                           isExpanded: true,
-                          value: provider.selectedDomain,
+                          initialValue: provider.selectedDomain,
                           hint: Text(
                             'All Domains',
                             style: TextStyle(
@@ -262,7 +262,7 @@ class _AttendanceViewPageState extends State<AttendanceViewPage> {
                         ),
                         child: DropdownButtonFormField<String>(
                           isExpanded: true,
-                          value: provider.selectedStatus,
+                          initialValue: provider.selectedStatus,
                           hint: Text(
                             'All Status',
                             style: TextStyle(
@@ -960,7 +960,7 @@ class _AttendanceViewPageState extends State<AttendanceViewPage> {
                             ),
                           ),
                           child: DropdownButtonFormField<String>(
-                            value: status,
+                            initialValue: status,
                             decoration: InputDecoration(
                               labelText: 'Status',
                               labelStyle: TextStyle(

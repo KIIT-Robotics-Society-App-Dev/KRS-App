@@ -215,7 +215,7 @@ class DropdownWidgets {
           margin: const EdgeInsets.only(bottom: 10),
           child: DropdownButtonFormField<String>(
             dropdownColor: Colors.grey[900],
-            value: selectedType,
+            initialValue: selectedType,
             style: const TextStyle(color: Colors.white, fontFamily: 'Poppins'),
             decoration: FormWidgets.getInputDecoration('Select Meeting Type'),
             icon: const Icon(

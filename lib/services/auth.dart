@@ -15,13 +15,20 @@ class AuthService {
   final String baseUrl = "https://krs-app-server.vercel.app/api/auth";
 
   GoogleSignIn? _googleSignIn;
+  bool _isInitialized = false;
 
-  GoogleSignIn get googleSignIn {
+  Future<GoogleSignIn> get googleSignIn async {
     print("Web Client ID: $webId");
-    _googleSignIn ??= GoogleSignIn(
-      scopes: <String>['email', 'profile', 'openid'],
-      serverClientId: webId,
-    );
+
+    if (_googleSignIn == null) {
+      _googleSignIn = GoogleSignIn.instance;
+
+      if (!_isInitialized) {
+        await _googleSignIn!.initialize(serverClientId: webId);
+        _isInitialized = true;
+      }
+    }
+
     return _googleSignIn!;
   }
 
@@ -212,7 +219,8 @@ class AuthService {
 
   Future<bool> googleSign() async {
     try {
-      await googleSignIn.signOut();
+      final signIn = await googleSignIn;
+      await signIn.signOut();
 
       Fluttertoast.showToast(
         msg: "Initiating Google Sign-In...",
@@ -222,18 +230,7 @@ class AuthService {
         textColor: Colors.white,
       );
 
-      final GoogleSignInAccount? googleUser = await googleSignIn.signIn();
-
-      if (googleUser == null) {
-        Fluttertoast.showToast(
-          msg: "Google Sign-In cancelled",
-          toastLength: Toast.LENGTH_SHORT,
-          gravity: ToastGravity.BOTTOM,
-          backgroundColor: Colors.orange,
-          textColor: Colors.white,
-        );
-        return false;
-      }
+      final GoogleSignInAccount googleUser = await signIn.authenticate();
 
       Fluttertoast.showToast(
         msg: "Authenticating with server...",
@@ -243,8 +240,7 @@ class AuthService {
         textColor: Colors.white,
       );
 
-      final GoogleSignInAuthentication googleAuth =
-          await googleUser.authentication;
+      final GoogleSignInAuthentication googleAuth = googleUser.authentication;
       String? idToken = googleAuth.idToken;
 
       if (idToken == null) {
@@ -319,7 +315,7 @@ class AuthService {
           textColor: Colors.white,
         );
 
-        await googleSignIn.signOut();
+        await signIn.signOut();
         return false;
       }
     } catch (error) {
@@ -330,8 +326,8 @@ class AuthService {
         backgroundColor: Colors.red,
         textColor: Colors.white,
       );
-
-      await googleSignIn.signOut();
+      final signIn = await googleSignIn;
+      await signIn.signOut();
       return false;
     }
   }
@@ -448,7 +444,8 @@ class AuthService {
     await prefs.clear();
 
     try {
-      await googleSignIn.signOut();
+      final signIn = await googleSignIn;
+      await signIn.signOut();
     } catch (e) {
       Fluttertoast.showToast(
         msg: "Error signing out from google",
