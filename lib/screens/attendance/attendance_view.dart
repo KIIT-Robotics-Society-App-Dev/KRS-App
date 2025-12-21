@@ -50,7 +50,7 @@ class _AttendanceViewPageState extends State<AttendanceViewPage> {
   Future<void> _fetchAttendance() async {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('token') ?? '';
-    if (token.isNotEmpty) {
+    if (token.isNotEmpty && mounted) {
       final provider = Provider.of<AttendanceViewProvider>(
         context,
         listen: false,
@@ -848,6 +848,7 @@ class _AttendanceViewPageState extends State<AttendanceViewPage> {
     final token = prefs.getString('token') ?? '';
 
     try {
+      if (!mounted) return;
       Navigator.pop(context);
 
       showDialog(
@@ -1145,7 +1146,7 @@ class _AttendanceViewPageState extends State<AttendanceViewPage> {
       // print('Saving attendance for ${provider.changedRecords}...');
       provider.setSaving(true);
       for (final record in provider.changedRecords) {
-        print('Record : ${record.status}, Remarks: ${record.remarks}');
+        // print('Record : ${record.status}, Remarks: ${record.remarks}');
         await ApiService.updateUserAttendance(
           token: token,
           attendanceId: attendance.id,

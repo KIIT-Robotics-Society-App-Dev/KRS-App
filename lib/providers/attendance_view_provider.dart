@@ -80,9 +80,9 @@ class AttendanceViewProvider with ChangeNotifier {
     String? newReason,
   ) {
     if (_attendance == null) return;
-    print(
-      "Updating record for user: $userId with status: $newStatus and reason: $newReason",
-    );
+    // print(
+    //   "Updating record for user: $userId with status: $newStatus and reason: $newReason",
+    // );
     final idx = _attendance!.attendanceRecords.indexWhere(
       (r) => r.userId == userId,
     );

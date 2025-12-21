@@ -80,7 +80,7 @@ class _NoticeBoardPageState extends State<NoticeBoardPage> {
                   Container(
                     padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(
-                      color: Colors.red.withOpacity(0.15),
+                      color: Colors.red.withAlpha(38),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(

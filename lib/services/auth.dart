@@ -18,7 +18,7 @@ class AuthService {
   bool _isInitialized = false;
 
   Future<GoogleSignIn> get googleSignIn async {
-    print("Web Client ID: $webId");
+    // print("Web Client ID: $webId");
 
     if (_googleSignIn == null) {
       _googleSignIn = GoogleSignIn.instance;
@@ -35,9 +35,9 @@ class AuthService {
   Future<void> initializeNotifications() async {
     try {
       await NotificationService().initialize();
-      print('Notification service initialized');
+      // print('Notification service initialized');
     } catch (e) {
-      print('Error initializing notification service: $e');
+      // print('Error initializing notification service: $e');
     }
   }
 
@@ -60,19 +60,19 @@ class AuthService {
       );
 
       if (settings.authorizationStatus == AuthorizationStatus.authorized) {
-        print('User granted notification permission');
+        // print('User granted notification permission');
 
         String? fcmToken = await messaging.getToken();
         if (fcmToken != null) {
-          print('FCM Token: $fcmToken');
+          // print('FCM Token: $fcmToken');
           SharedPreferences prefs = await SharedPreferences.getInstance();
           await prefs.setString('fcm_token', fcmToken);
         }
       } else {
-        print('User denied notification permission');
+        // print('User denied notification permission');
       }
     } catch (e) {
-      print('FCM initialization error: $e');
+      // print('FCM initialization error: $e');
     }
   }
 
@@ -85,7 +85,7 @@ class AuthService {
       }
       return token;
     } catch (e) {
-      print('Error getting FCM token: $e');
+      // print('Error getting FCM token: $e');
       return null;
     }
   }
@@ -96,7 +96,7 @@ class AuthService {
     try {
       fcmToken = await getFCMToken();
     } catch (e) {
-      print('Warning: FCM failed: $e');
+      // print('Warning: FCM failed: $e');
     }
 
     final response = await http.post(
@@ -147,7 +147,7 @@ class AuthService {
       try {
         fcmToken = await getFCMToken();
       } catch (e) {
-        print('Warning: FCM failed: $e');
+        // print('Warning: FCM failed: $e');
       }
 
       final res = await http.post(
@@ -386,7 +386,7 @@ class AuthService {
         return false;
       }
     } catch (e) {
-      print('Auth check error: $e');
+      // print('Auth check error: $e');
       return false;
     }
   }

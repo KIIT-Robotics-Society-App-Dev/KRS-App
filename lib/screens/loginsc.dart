@@ -23,9 +23,9 @@ class _LoginScreenState extends State<LoginScreen> {
   void _login() async {
     FocusScope.of(context).unfocus();
     Provider.of<LoaderProvider>(context, listen: false).showLoader(context);
-    print(
-      "USer Name & Password : ${emailController.text}, ${passwordController.text}",
-    );
+    // print(
+    //   "USer Name & Password : ${emailController.text}, ${passwordController.text}",
+    // );
     bool success = await _authService.login(
       emailController.text,
       passwordController.text,
@@ -49,17 +49,18 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
 
       String status = await _authService.getUserStatus();
-      if (status == 'pending') {
+      if (status == 'pending' && mounted) {
         Navigator.pushReplacementNamed(context, '/wait');
       } else if (status == 'active') {
         bool isAdmin = await _authService.isAdmin();
-        if (isAdmin) {
+        if (isAdmin && mounted) {
           Navigator.pushNamedAndRemoveUntil(
             context,
             '/admin-main',
             (route) => false,
           );
         } else {
+          if(!mounted) return;
           Navigator.pushNamedAndRemoveUntil(context, '/main', (route) => false);
         }
       } else {
@@ -105,19 +106,21 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
 
       String status = await _authService.getUserStatus();
-      print("User status: $status");
+      // print("User status: $status");
+      if(!mounted) return;
       FocusScope.of(context).unfocus();
       if (status == 'pending') {
         Navigator.pushReplacementNamed(context, '/wait');
       } else if (status == 'active') {
         bool isAdmin = await _authService.isAdmin();
-        if (isAdmin) {
+        if (isAdmin && mounted) {
           Navigator.pushNamedAndRemoveUntil(
             context,
             '/admin-main',
             (route) => false,
           );
         } else {
+          if(!mounted) return;
           Navigator.pushNamedAndRemoveUntil(context, '/main', (route) => false);
         }
       } else {

@@ -496,9 +496,9 @@ class _MoMDetailPageState extends State<MoMDetailPage> {
               ),
             );
 
-            if (result == true && context.mounted) {
+            if (result == true && mounted) {
               await Provider.of<MoMProvider>(context, listen: false).loadMoMs();
-              if (context.mounted) {
+              if (mounted) {
                 final updatedMoM = Provider.of<MoMProvider>(
                   context,
                   listen: false,

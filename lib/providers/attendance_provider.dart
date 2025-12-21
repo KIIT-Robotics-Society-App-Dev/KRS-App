@@ -204,7 +204,7 @@ class AttendanceProvider with ChangeNotifier {
               };
             }).toList(),
       };
-      print("Saving attendance data: $attendanceData");
+      // print("Saving attendance data: $attendanceData");
       await ApiService.submitAttendanceSession(token, attendanceData);
 
       _isSaving = false;
@@ -237,7 +237,7 @@ class AttendanceProvider with ChangeNotifier {
 
       notifyListeners();
     } catch (error) {
-      print("Error fetching members: $error");
+      // print("Error fetching members: $error");
     }
   }
 

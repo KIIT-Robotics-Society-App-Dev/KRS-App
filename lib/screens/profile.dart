@@ -89,6 +89,7 @@ class _ProfileScreenState extends State<ProfileScreen>
     if (!shouldLogout) return;
 
     final AuthService authService = AuthService();
+    if(!mounted) return;
     Provider.of<LoaderProvider>(context, listen: false).showLoader(context);
 
     await authService.logout();
@@ -325,7 +326,6 @@ class _ProfileScreenState extends State<ProfileScreen>
   }
 
   Widget _buildTopBar() {
-    final double h = MediaQuery.of(context).size.height;
     return Container(
       margin: const EdgeInsets.all(16),
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),

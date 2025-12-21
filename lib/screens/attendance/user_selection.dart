@@ -399,7 +399,7 @@ class _UserSelectionPageState extends State<UserSelectionPage> {
     );
   }
 
-  void _selectMember(member) async {
+  void _selectMember(dynamic member) async {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('token') ?? '';
 

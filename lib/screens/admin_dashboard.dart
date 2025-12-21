@@ -575,28 +575,33 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                                                           .text
                                                                           .trim(),
                                                             );
-                                                            Navigator.of(
-                                                              context,
-                                                            ).pop();
-                                                            Fluttertoast.showToast(
-                                                              msg:
-                                                                  "Notice uploaded successfully!",
-                                                              toastLength:
-                                                                  Toast
-                                                                      .LENGTH_SHORT,
-                                                              gravity:
-                                                                  ToastGravity
-                                                                      .BOTTOM,
-                                                              timeInSecForIosWeb:
-                                                                  1,
-                                                              backgroundColor:
-                                                                  Color(
-                                                                    0xff194DA6,
-                                                                  ),
-                                                              textColor:
-                                                                  Colors.white,
-                                                              fontSize: 16.0,
-                                                            );
+                                                            if (context
+                                                                .mounted) {
+                                                              Navigator.of(
+                                                                context,
+                                                              ).pop();
+
+                                                              Fluttertoast.showToast(
+                                                                msg:
+                                                                    "Notice uploaded successfully!",
+                                                                toastLength:
+                                                                    Toast
+                                                                        .LENGTH_SHORT,
+                                                                gravity:
+                                                                    ToastGravity
+                                                                        .BOTTOM,
+                                                                timeInSecForIosWeb:
+                                                                    1,
+                                                                backgroundColor:
+                                                                    Color(
+                                                                      0xff194DA6,
+                                                                    ),
+                                                                textColor:
+                                                                    Colors
+                                                                        .white,
+                                                                fontSize: 16.0,
+                                                              );
+                                                            }
                                                           } catch (e) {
                                                             Fluttertoast.showToast(
                                                               msg: e

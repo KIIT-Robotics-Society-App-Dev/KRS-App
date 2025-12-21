@@ -106,7 +106,7 @@ class _SplashScreenState extends State<SplashScreen>
         });
       }
     } catch (e) {
-      print('Splash screen error: $e');
+      // print('Splash screen error: $e');
       setState(() {
         next = '/login';
       });

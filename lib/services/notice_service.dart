@@ -191,7 +191,7 @@ class NoticeApiService {
 
     if (response.statusCode == 201) {
       final jsonData = jsonDecode(response.body);
-      print('Backend response: $jsonData'); 
+      // print('Backend response: $jsonData'); 
       return Notice.fromJson(jsonData['notice']);
     } else if (response.statusCode == 400 ||
         response.statusCode == 401 ||

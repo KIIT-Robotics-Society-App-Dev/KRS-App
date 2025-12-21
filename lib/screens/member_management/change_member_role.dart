@@ -415,8 +415,7 @@ class _ChangeMemberRolePageState extends State<ChangeMemberRolePage> {
             color: Color(0xff06132A),
             borderRadius: BorderRadius.circular(isTablet ? 16 : 12),
             border: Border.all(
-              color:
-                  hasChanged ? Color(0xFFE5A122) : Colors.grey.withAlpha(78),
+              color: hasChanged ? Color(0xFFE5A122) : Colors.grey.withAlpha(78),
               width: hasChanged ? 2 : 1,
             ),
           ),
@@ -599,6 +598,7 @@ class _ChangeMemberRolePageState extends State<ChangeMemberRolePage> {
   ) async {
     final success = await provider.submitDesignationUpdates();
 
+    if (!context.mounted) return;
     _showResultModal(
       context,
       success,

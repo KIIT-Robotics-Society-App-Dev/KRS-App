@@ -51,7 +51,7 @@ class _EditNoticeDialogState extends State<EditNoticeDialog> {
             ? _attachmentController.text
             : null,
       );
-      if (context.mounted) {
+      if (mounted) {
         Navigator.of(context).pop(updatedNotice);
         return;
       }

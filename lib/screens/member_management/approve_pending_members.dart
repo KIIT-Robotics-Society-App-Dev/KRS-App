@@ -599,6 +599,7 @@ class _ApprovePendingMembersPageState extends State<ApprovePendingMembersPage> {
   ) async {
     final success = await provider.submitApprovals();
 
+    if (!context.mounted) return;
     _showResultModal(
       context,
       success,

@@ -186,7 +186,7 @@ class _SendNotificationScreenState extends State<SendNotificationScreen> {
       if (token == null) {
         throw Exception('Authentication token not found');
       }
-
+      if (!mounted) return;
       final provider = Provider.of<NotificationProvider>(
         context,
         listen: false,
@@ -210,7 +210,7 @@ class _SendNotificationScreenState extends State<SendNotificationScreen> {
 
       _titleController.clear();
       _bodyController.clear();
-
+      if (!mounted) return;
       Navigator.of(context).pop();
     } catch (e) {
       Fluttertoast.showToast(

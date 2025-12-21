@@ -16,10 +16,10 @@ class AnimatedLanguageText extends StatefulWidget {
   });
 
   @override
-  _TypewriterTextState createState() => _TypewriterTextState();
+  State<AnimatedLanguageText> createState() => _AnimatedLanguageTextState();
 }
 
-class _TypewriterTextState extends State<AnimatedLanguageText> {
+class _AnimatedLanguageTextState extends State<AnimatedLanguageText> {
   int _currentTextIndex = 0;
   String _displayedText = "";
   Timer? _typingTimer;

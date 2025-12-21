@@ -52,7 +52,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       final userImage = prefs.getString('image') ?? '';
       final userRoll = prefs.getString('roll') ?? '';
 
-      if (token.isNotEmpty && userId.isNotEmpty) {
+      if (token.isNotEmpty && userId.isNotEmpty && mounted) {
         Navigator.push(
           context,
           MaterialPageRoute(
@@ -67,6 +67,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
         );
       } else {
+        if(!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Unable to load user data. Please login again.'),
@@ -75,6 +76,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         );
       }
     } catch (e) {
+      if(!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Error loading attendance: ${e.toString()}'),
@@ -137,7 +139,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     fit: BoxFit.contain,
                     placeholderBuilder:
                         (context) => Container(
-                          color: Colors.white.withOpacity(0.2),
+                          color: Colors.white.withAlpha(51),
                           child: Icon(
                             Icons.image,
                             color: Colors.white,
@@ -173,7 +175,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   margin: EdgeInsets.only(right: 16),
                   padding: EdgeInsets.all(isTablet ? 10 : 8),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
+                    color: Colors.white.withAlpha(51),
                     borderRadius: BorderRadius.circular(isTablet ? 10 : 8),
                   ),
                   child: Icon(
@@ -381,7 +383,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           color: Color(0xff06132A),
           borderRadius: BorderRadius.circular(isTablet ? 16 : 12),
           border: Border.all(
-            color: Color(0xFFE5A122).withOpacity(0.3),
+            color: Color(0xFFE5A122).withAlpha(78),
             width: 1,
           ),
         ),
@@ -390,7 +392,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Container(
               padding: EdgeInsets.all(screenWidth * 0.03),
               decoration: BoxDecoration(
-                color: Color(0xFFE5A122).withOpacity(0.2),
+                color: Color(0xFFE5A122).withAlpha(51),
                 borderRadius: BorderRadius.circular(isTablet ? 12 : 8),
               ),
               child: Icon(

@@ -604,6 +604,7 @@ class _ChangeMemberStatusPageState extends State<ChangeMemberStatusPage> {
   ) async {
     final success = await provider.submitStatusUpdates();
 
+    if(!context.mounted) return;
     _showResultModal(
       context,
       success,

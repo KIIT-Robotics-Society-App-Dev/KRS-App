@@ -32,7 +32,7 @@ class UserAttendanceProvider with ChangeNotifier {
         userId: userId,
       );
       _isLoading = false;
-      print('Fetched attendance records: $_attendanceRecords');
+      // print('Fetched attendance records: $_attendanceRecords');
       notifyListeners();
     } catch (e) {
       _isLoading = false;
