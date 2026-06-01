@@ -76,6 +76,8 @@ flutter_launcher_icons:
   ios : true
   image_path : "assets/krs_big.png"
   adaptive_icon_background: "#000000"
+  adaptive_icon_foreground: "assets/krs_big.png"
+  adaptive_icon_foreground_inset: 20
 
 # The following section is specific to Flutter packages.
 flutter:
