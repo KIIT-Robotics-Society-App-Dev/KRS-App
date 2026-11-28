@@ -143,6 +143,273 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  void _showForgotPasswordBottomSheet(BuildContext context) {
+    final size = MediaQuery.of(context).size;
+    final width = size.width;
+    final height = size.height;
+
+    final emailResetController = TextEditingController();
+    final otpController = TextEditingController();
+    final newPasswordController = TextEditingController();
+
+    bool isOtpSent = false;
+    bool obscureNewPassword = true;
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (BuildContext context, StateSetter setModalState) {
+            return Padding(
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.of(context).viewInsets.bottom,
+              ),
+              child: Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: width * 0.06,
+                  vertical: height * 0.03,
+                ),
+                decoration: const BoxDecoration(
+                  color: Color(0xff040E1E),
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(30),
+                    topRight: Radius.circular(30),
+                  ),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 50,
+                        height: 5,
+                        decoration: BoxDecoration(
+                          color: Colors.white24,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: height * 0.02),
+                    Text(
+                      isOtpSent ? "Reset Password" : "Forgot Password",
+                      style: const TextStyle(
+                        color: Color(0xffE5A122),
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SizedBox(height: height * 0.01),
+                    Text(
+                      isOtpSent
+                          ? "Enter the OTP sent to your email and set your new password."
+                          : "Enter your registered email address to receive a 6-digit OTP code.",
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 13,
+                      ),
+                    ),
+                    SizedBox(height: height * 0.03),
+                    if (!isOtpSent) ...[
+                      const Text(
+                        'Email',
+                        style: TextStyle(color: Colors.white, fontSize: 14),
+                      ),
+                      SizedBox(height: height * 0.01),
+                      TextField(
+                        controller: emailResetController,
+                        cursorColor: Colors.white,
+                        style: const TextStyle(color: Colors.white),
+                        decoration: InputDecoration(
+                          hintText: 'Email',
+                          hintStyle: const TextStyle(color: Colors.white54),
+                          prefixIcon: const Icon(Icons.email, color: Colors.white),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            borderSide: const BorderSide(color: Colors.white, width: 2),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            borderSide: const BorderSide(color: Color(0xffE5A122), width: 2),
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: height * 0.03),
+                      Container(
+                        width: double.infinity,
+                        height: height * 0.06,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(10),
+                          gradient: const LinearGradient(
+                            colors: [Color(0xff194DA6), Color(0xffE5A122)],
+                          ),
+                        ),
+                        child: TextButton(
+                          onPressed: () async {
+                            final email = emailResetController.text.trim();
+                            if (email.isEmpty) {
+                              Fluttertoast.showToast(
+                                msg: "Please enter your email",
+                                backgroundColor: Colors.red,
+                              );
+                              return;
+                            }
+                            Provider.of<LoaderProvider>(context, listen: false).showLoader(context);
+                            final result = await _authService.forgotPassword(email);
+                            Provider.of<LoaderProvider>(context, listen: false).hideLoader();
+                            
+                            if (result["success"] == true) {
+                              Fluttertoast.showToast(
+                                msg: result["message"],
+                                backgroundColor: Colors.green,
+                              );
+                              setModalState(() {
+                                isOtpSent = true;
+                              });
+                            } else {
+                              Fluttertoast.showToast(
+                                msg: result["message"],
+                                backgroundColor: Colors.red,
+                              );
+                            }
+                          },
+                          child: const Text(
+                            "Send OTP",
+                            style: TextStyle(
+                              fontSize: 18,
+                              color: Colors.black,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ] else ...[
+                      const Text(
+                        'OTP Code',
+                        style: TextStyle(color: Colors.white, fontSize: 14),
+                      ),
+                      SizedBox(height: height * 0.01),
+                      TextField(
+                        controller: otpController,
+                        cursorColor: Colors.white,
+                        style: const TextStyle(color: Colors.white),
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(
+                          hintText: 'Enter 6-digit OTP',
+                          hintStyle: const TextStyle(color: Colors.white54),
+                          prefixIcon: const Icon(Icons.lock_open, color: Colors.white),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            borderSide: const BorderSide(color: Colors.white, width: 2),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            borderSide: const BorderSide(color: Color(0xffE5A122), width: 2),
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: height * 0.025),
+                      const Text(
+                        'New Password',
+                        style: TextStyle(color: Colors.white, fontSize: 14),
+                      ),
+                      SizedBox(height: height * 0.01),
+                      TextField(
+                        controller: newPasswordController,
+                        cursorColor: Colors.white,
+                        obscureText: obscureNewPassword,
+                        style: const TextStyle(color: Colors.white),
+                        decoration: InputDecoration(
+                          hintText: 'New Password',
+                          hintStyle: const TextStyle(color: Colors.white54),
+                          prefixIcon: const Icon(Icons.key, color: Colors.white),
+                          suffixIcon: IconButton(
+                            icon: Icon(
+                              obscureNewPassword
+                                  ? Icons.visibility_off_outlined
+                                  : Icons.visibility_outlined,
+                              color: Colors.white,
+                            ),
+                            onPressed: () {
+                              setModalState(() {
+                                obscureNewPassword = !obscureNewPassword;
+                              });
+                            },
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            borderSide: const BorderSide(color: Colors.white, width: 2),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            borderSide: const BorderSide(color: Color(0xffE5A122), width: 2),
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: height * 0.03),
+                      Container(
+                        width: double.infinity,
+                        height: height * 0.06,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(10),
+                          gradient: const LinearGradient(
+                            colors: [Color(0xff194DA6), Color(0xffE5A122)],
+                          ),
+                        ),
+                        child: TextButton(
+                          onPressed: () async {
+                            final email = emailResetController.text.trim();
+                            final otp = otpController.text.trim();
+                            final newPassword = newPasswordController.text.trim();
+
+                            if (otp.isEmpty || newPassword.isEmpty) {
+                              Fluttertoast.showToast(
+                                msg: "Please fill all fields",
+                                backgroundColor: Colors.red,
+                              );
+                              return;
+                            }
+
+                            Provider.of<LoaderProvider>(context, listen: false).showLoader(context);
+                            final result = await _authService.resetPassword(email, otp, newPassword);
+                            Provider.of<LoaderProvider>(context, listen: false).hideLoader();
+
+                            if (result["success"] == true) {
+                              Fluttertoast.showToast(
+                                msg: result["message"],
+                                backgroundColor: Colors.green,
+                              );
+                              Navigator.pop(context);
+                            } else {
+                              Fluttertoast.showToast(
+                                msg: result["message"],
+                                backgroundColor: Colors.red,
+                              );
+                            }
+                          },
+                          child: const Text(
+                            "Submit",
+                            style: TextStyle(
+                              fontSize: 18,
+                              color: Colors.black,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   // void _googleSignIn() async {
   //   Provider.of<LoaderProvider>(context, listen: false).showLoader(context);
 
@@ -284,20 +551,22 @@ class _LoginScreenState extends State<LoginScreen> {
                             passwordController,
                             obscureText: true,
                           ),
-                          // const SizedBox(height: 10),
-                          // Align(
-                          //   alignment: Alignment.centerRight,
-                          //   child: TextButton(
-                          //     onPressed: () {},
-                          //     child: const Text(
-                          //       "Forgot Password?",
-                          //       style: TextStyle(
-                          //         color: Colors.white54,
-                          //         fontSize: 12,
-                          //       ),
-                          //     ),
-                          //   ),
-                          // ),
+                          const SizedBox(height: 10),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton(
+                              onPressed: () {
+                                _showForgotPasswordBottomSheet(context);
+                              },
+                              child: const Text(
+                                "Forgot Password?",
+                                style: TextStyle(
+                                  color: Colors.white54,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                          ),
                           SizedBox(height: height * 0.025),
                           Container(
                             width: double.infinity,
