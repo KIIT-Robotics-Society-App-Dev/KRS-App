@@ -192,7 +192,7 @@ class _SplashScreenState extends State<SplashScreen>
                     ),
                     child: CircleAvatar(
                       radius: h * 0.1,
-                      backgroundColor: Colors.white,
+                      backgroundColor: Colors.transparent,
                       child: const Image(image: AssetImage('assets/logo.png')),
                     ),
                   ),
