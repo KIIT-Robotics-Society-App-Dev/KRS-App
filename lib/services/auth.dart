@@ -443,6 +443,25 @@ class AuthService {
     }
   }
 
+  Map<String, dynamic> parseAuthMessageResponse(http.Response response) {
+    dynamic data;
+    if (response.body.isNotEmpty) {
+      try {
+        data = jsonDecode(response.body);
+      } catch (_) {
+        data = null;
+      }
+    }
+    final success = response.statusCode == 200;
+    final fallback =
+        success ? "Success." : "An error occurred (${response.statusCode}).";
+    final message =
+        (data is Map && data["message"] != null)
+            ? data["message"].toString()
+            : fallback;
+    return {"success": success, "message": message};
+  }
+
   Future<Map<String, dynamic>> forgotPassword(String email) async {
     try {
       final response = await http.post(
@@ -450,11 +469,7 @@ class AuthService {
         headers: {"Content-Type": "application/json"},
         body: jsonEncode({"email": email}),
       );
-      final data = jsonDecode(response.body);
-      return {
-        "success": response.statusCode == 200,
-        "message": data["message"] ?? "An error occurred.",
-      };
+      return parseAuthMessageResponse(response);
     } catch (e) {
       return {
         "success": false,
@@ -478,11 +493,7 @@ class AuthService {
           "newPassword": newPassword,
         }),
       );
-      final data = jsonDecode(response.body);
-      return {
-        "success": response.statusCode == 200,
-        "message": data["message"] ?? "An error occurred.",
-      };
+      return parseAuthMessageResponse(response);
     } catch (e) {
       return {
         "success": false,
