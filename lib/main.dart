@@ -1,36 +1,39 @@
-import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'dart:async';
+
 import 'package:firebase_core/firebase_core.dart';
-import 'package:krs_app/providers/notice_provider.dart';
-import 'package:krs_app/providers/notification_provider.dart';
-import 'package:krs_app/screens/attendance/attendance_record.dart';
-import 'package:krs_app/screens/dashboard.dart';
-import 'package:krs_app/navbar.dart';
-import 'package:krs_app/admin_navbar.dart';
-import 'package:krs_app/providers/attendance_view_provider.dart';
-import 'package:krs_app/providers/mom_provider.dart';
-import 'package:krs_app/screens/notice/notices.dart';
-import 'package:krs_app/screens/profile.dart';
-import 'package:krs_app/providers/attendance_provider.dart';
-import 'package:krs_app/providers/loader.dart';
-import 'package:krs_app/providers/navprovider.dart';
-import 'package:krs_app/providers/admin_nav_provider.dart';
-import 'package:krs_app/providers/textdecorator.dart';
-import 'package:krs_app/screens/attendance/attendance_home.dart';
-import 'package:krs_app/screens/attendance/attendance_marking.dart';
-import 'package:krs_app/screens/signup.dart';
-import 'package:krs_app/screens/splash.dart';
-import 'package:krs_app/screens/waiting.dart';
-import 'package:provider/provider.dart';
-import 'package:krs_app/screens/loginsc.dart';
-import 'package:krs_app/providers/attendance_gateway_provider.dart';
-import 'package:krs_app/providers/user_selection_provider.dart';
-import 'package:krs_app/providers/user_attendance_provider.dart';
-import 'package:krs_app/screens/attendance/attendance_gateway.dart';
-import 'package:krs_app/providers/member_management_provider.dart';
-import './firebase_options.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import 'core/di/injection_container.dart';
+import 'core/network/session_manager.dart';
+import 'core/routing/app_routes.dart';
+import 'core/theme/app_theme.dart';
+import 'core/widgets/app_loader.dart';
+import 'features/attendance/presentation/pages/attendance_gateway_page.dart';
+import 'features/attendance/presentation/pages/attendance_home_page.dart';
+import 'features/attendance/presentation/pages/attendance_marking_page.dart';
+import 'features/attendance/presentation/pages/attendance_record_page.dart';
+import 'features/attendance/presentation/providers/attendance_marking_provider.dart';
+import 'features/attendance/presentation/providers/attendance_records_provider.dart';
+import 'features/auth/presentation/pages/login_page.dart';
+import 'features/auth/presentation/pages/signup_page.dart';
+import 'features/auth/presentation/pages/splash_page.dart';
+import 'features/auth/presentation/pages/waiting_page.dart';
+import 'features/auth/presentation/providers/auth_provider.dart';
+import 'features/dashboard/presentation/pages/admin_navbar_page.dart';
+import 'features/dashboard/presentation/pages/dashboard_page.dart';
+import 'features/dashboard/presentation/pages/main_navbar_page.dart';
+import 'features/dashboard/presentation/providers/navigation_provider.dart';
+import 'features/members/presentation/providers/member_management_provider.dart';
+import 'features/mom/presentation/providers/mom_provider.dart';
+import 'features/notices/presentation/pages/notices_page.dart';
+import 'features/notices/presentation/providers/notice_provider.dart';
+import 'features/notifications/presentation/providers/notification_provider.dart';
+import 'features/profile/presentation/pages/profile_page.dart';
+import 'firebase_options.dart';
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -43,7 +46,11 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await dotenv.load();
+  try {
+    await dotenv.load();
+  } catch (_) {
+    // Allow app startup with default config when .env is omitted in tests/CI.
+  }
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   if (Firebase.apps.isEmpty) {
     await Firebase.initializeApp(
@@ -51,67 +58,95 @@ Future<void> main() async {
     );
   }
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-  runApp(
-    MultiProvider(
-      providers: [
-        ChangeNotifierProvider(create: (_) => AttendanceProvider()),
-        ChangeNotifierProvider(create: (_) => OutlinedTextProvider()),
-        ChangeNotifierProvider(create: (_) => LoaderProvider()),
-        ChangeNotifierProvider(create: (_) => NavigationProvider()),
-        ChangeNotifierProvider(create: (_) => AdminNavigationProvider()),
-        ChangeNotifierProvider(create: (_) => AttendanceViewProvider()),
-        ChangeNotifierProvider(create: (_) => AttendanceGatewayProvider()),
-        ChangeNotifierProvider(create: (_) => UserSelectionProvider()),
-        ChangeNotifierProvider(create: (_) => UserAttendanceProvider()),
-        ChangeNotifierProvider(create: (_) => MoMProvider()),
-        ChangeNotifierProvider(create: (_) => MemberManagementProvider()),
-        ChangeNotifierProvider(create: (_) => NoticeProvider()),
-        ChangeNotifierProvider(create: (_) => NotificationProvider()),
-      ],
-      child: const MyApp(),
-    ),
-  );
+
+  await initDependencies();
+
+  runApp(const KrsApp());
 }
 
-class MyApp extends StatefulWidget {
-  const MyApp({super.key});
+class KrsApp extends StatefulWidget {
+  const KrsApp({super.key, this.navigatorKey});
+
+  final GlobalKey<NavigatorState>? navigatorKey;
 
   @override
-  State<MyApp> createState() => _MyAppState();
+  State<KrsApp> createState() => _KrsAppState();
 }
 
-class _MyAppState extends State<MyApp> {
+class _KrsAppState extends State<KrsApp> {
+  late final GlobalKey<NavigatorState> _navigatorKey =
+      widget.navigatorKey ?? GlobalKey<NavigatorState>();
+  StreamSubscription<void>? _sessionExpiredSub;
+
+  @override
+  void initState() {
+    super.initState();
+    _sessionExpiredSub = sl<SessionManager>().onSessionExpired.listen((_) {
+      _navigatorKey.currentState?.pushNamedAndRemoveUntil(
+        AppRoutes.login,
+        (_) => false,
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    _sessionExpiredSub?.cancel();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      theme: ThemeData(
-        fontFamily: 'Poppins',
-        textSelectionTheme: const TextSelectionThemeData(
-          cursorColor: Colors.black,
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider<LoaderProvider>(
+          create: (_) => sl<LoaderProvider>(),
         ),
-        scaffoldBackgroundColor: const Color(0xff040E1E),
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFFE5A122),
-          elevation: 0,
+        ChangeNotifierProvider<AuthProvider>(create: (_) => sl<AuthProvider>()),
+        ChangeNotifierProvider<NavigationProvider>(
+          create: (_) => sl<NavigationProvider>(),
         ),
+        ChangeNotifierProvider<AdminNavigationProvider>(
+          create: (_) => sl<AdminNavigationProvider>(),
+        ),
+        ChangeNotifierProvider<AttendanceMarkingProvider>(
+          create: (_) => sl<AttendanceMarkingProvider>(),
+        ),
+        ChangeNotifierProvider<AttendanceRecordsProvider>(
+          create: (_) => sl<AttendanceRecordsProvider>(),
+        ),
+        ChangeNotifierProvider<MoMProvider>(create: (_) => sl<MoMProvider>()),
+        ChangeNotifierProvider<MemberManagementProvider>(
+          create: (_) => sl<MemberManagementProvider>(),
+        ),
+        ChangeNotifierProvider<NoticeProvider>(
+          create: (_) => sl<NoticeProvider>(),
+        ),
+        ChangeNotifierProvider<NotificationProvider>(
+          create: (_) => sl<NotificationProvider>(),
+        ),
+      ],
+      child: MaterialApp(
+        navigatorKey: _navigatorKey,
+        theme: AppTheme.darkTheme,
+        debugShowCheckedModeBanner: false,
+        initialRoute: AppRoutes.splash,
+        routes: {
+          AppRoutes.splash: (_) => const SplashPage(),
+          AppRoutes.main: (_) => const MainNavbarPage(),
+          AppRoutes.adminMain: (_) => const AdminNavbarPage(),
+          AppRoutes.signup: (_) => const SignUpPage(),
+          AppRoutes.waiting: (_) => const WaitingPage(),
+          AppRoutes.login: (_) => const LoginPage(),
+          AppRoutes.profile: (_) => const ProfilePage(),
+          AppRoutes.notices: (_) => const NoticesPage(),
+          AppRoutes.attendanceHome: (_) => const AttendanceHomePage(),
+          AppRoutes.attendanceMarking: (_) => const AttendanceMarkingPage(),
+          AppRoutes.attendanceRecord: (_) => const AttendanceRecordsPage(),
+          AppRoutes.attendanceGateway: (_) => const AttendanceGatewayPage(),
+          AppRoutes.dashboard: (_) => const DashboardPage(),
+        },
       ),
-      debugShowCheckedModeBanner: false,
-      initialRoute: '/',
-      routes: {
-        '/': (context) => const SplashScreen(),
-        '/main': (context) => Navbar(),
-        '/admin-main': (context) => AdminNavbar(),
-        '/signup': (context) => SignUp(),
-        '/wait': (context) => Waiting(),
-        '/login': (context) => LoginScreen(),
-        '/profile': (context) => const ProfileScreen(),
-        '/notices': (context) => NoticeBoardPage(),
-        '/attendance-home': (context) => AttendanceHomePage(),
-        '/attendance-marking': (context) => AttendanceMarkingPage(),
-        '/attendance-record': (context) => AttendanceRecordsPage(),
-        '/attendance-gateway': (context) => AttendanceGatewayPage(),
-        '/dashboard': (context) => const DashboardScreen(),
-      },
     );
   }
 }
