@@ -1,7 +1,7 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:krs_app/core/error/failures.dart';
 import 'package:krs_app/core/error/result.dart';
+import 'package:krs_app/core/utils/toast_helper.dart';
 import 'package:krs_app/features/auth/domain/entities/auth_user.dart';
 import 'package:krs_app/features/auth/domain/usecases/auth_usecases.dart';
 import 'package:krs_app/features/auth/presentation/providers/auth_provider.dart';
@@ -90,11 +90,11 @@ class FakeNoticeRepository implements NoticeRepository {
 
 void main() {
   setUp(() {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-          const MethodChannel('PonnamKarthik/fluttertoast'),
-          (_) async => true,
-        );
+    ToastHelper.testHandler = (_) async {};
+  });
+
+  tearDown(() {
+    ToastHelper.testHandler = null;
   });
 
   Widget wrapNotices({

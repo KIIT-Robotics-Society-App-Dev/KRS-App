@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:krs_app/core/error/result.dart';
+import 'package:krs_app/core/utils/toast_helper.dart';
 import 'package:krs_app/core/widgets/app_loader.dart';
 import 'package:krs_app/features/auth/domain/usecases/auth_usecases.dart';
 import 'package:krs_app/features/auth/presentation/pages/login_page.dart';
@@ -19,11 +19,11 @@ void main() {
   });
 
   setUp(() {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-          const MethodChannel('PonnamKarthik/fluttertoast'),
-          (_) async => true,
-        );
+    ToastHelper.testHandler = (_) async {};
+  });
+
+  tearDown(() {
+    ToastHelper.testHandler = null;
   });
 
   Future<LoaderProvider> openSheet(

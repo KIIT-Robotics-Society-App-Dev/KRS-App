@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:krs_app/core/di/injection_container.dart';
 import 'package:krs_app/core/error/result.dart';
 import 'package:krs_app/core/services/connectivity_service.dart';
+import 'package:krs_app/core/utils/toast_helper.dart';
 import 'package:krs_app/features/auth/domain/entities/auth_user.dart';
 import 'package:krs_app/features/auth/domain/usecases/auth_usecases.dart';
 import 'package:krs_app/features/auth/presentation/providers/auth_provider.dart';
@@ -133,12 +133,12 @@ class FakeNotificationRepository implements NotificationRepository {
 
 void main() {
   setUp(() async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-          const MethodChannel('PonnamKarthik/fluttertoast'),
-          (_) async => true,
-        );
+    ToastHelper.testHandler = (_) async {};
     await sl.reset();
+  });
+
+  tearDown(() {
+    ToastHelper.testHandler = null;
   });
 
   testWidgets(

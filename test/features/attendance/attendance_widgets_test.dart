@@ -1,8 +1,8 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:krs_app/core/di/injection_container.dart';
 import 'package:krs_app/core/error/failures.dart';
 import 'package:krs_app/core/error/result.dart';
+import 'package:krs_app/core/utils/toast_helper.dart';
 import 'package:krs_app/features/attendance/domain/entities/attendance_entities.dart';
 import 'package:krs_app/features/attendance/domain/repositories/attendance_repository.dart';
 import 'package:krs_app/features/attendance/domain/usecases/attendance_usecases.dart';
@@ -99,12 +99,12 @@ class FakeAttendanceRepository implements AttendanceRepository {
 
 void main() {
   setUp(() async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-          const MethodChannel('PonnamKarthik/fluttertoast'),
-          (_) async => true,
-        );
+    ToastHelper.testHandler = (_) async {};
     await sl.reset();
+  });
+
+  tearDown(() {
+    ToastHelper.testHandler = null;
   });
 
   testWidgets('AttendanceHomePage renders cards and opens setup dialog', (

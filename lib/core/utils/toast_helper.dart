@@ -3,12 +3,20 @@ import 'package:material_ui/material_ui.dart';
 
 /// Centralized toast utility so presentation layers keep consistent styling.
 abstract final class ToastHelper {
+  @visibleForTesting
+  static Future<void> Function(String message)? testHandler;
+
   static Future<void> show(
     String message, {
     Color backgroundColor = const Color(0xff194DA6),
     Color textColor = Colors.white,
     Toast toastLength = Toast.LENGTH_SHORT,
   }) async {
+    final override = testHandler;
+    if (override != null) {
+      await override(message);
+      return;
+    }
     try {
       await Fluttertoast.showToast(
         msg: message,
