@@ -34,13 +34,10 @@ import 'package:flutter/services.dart';
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  // Background try-catch block to handle duplicate instances
-  try {
-    if (Firebase.apps.isEmpty) {
-      await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-    }
-  } catch (e) {
-    debugPrint("Background Firebase initialization bypassed: $e");
+  if (Firebase.apps.isEmpty) {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
   }
 }
 
@@ -48,20 +45,12 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await dotenv.load();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-  
-  // Main try-catch block for full protection against [DEFAULT] already exists
-  try {
-    if (Firebase.apps.isEmpty) {
-      await Firebase.initializeApp(
-        options: DefaultFirebaseOptions.currentPlatform,
-      );
-    }
-  } catch (e) {
-    debugPrint("Main Firebase initialization bypassed or already exists: $e");
+  if (Firebase.apps.isEmpty) {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
   }
-  
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-  
   runApp(
     MultiProvider(
       providers: [
@@ -97,7 +86,9 @@ class _MyAppState extends State<MyApp> {
     return MaterialApp(
       theme: ThemeData(
         fontFamily: 'Poppins',
-        textSelectionTheme: const TextSelectionThemeData(cursorColor: Colors.black),
+        textSelectionTheme: const TextSelectionThemeData(
+          cursorColor: Colors.black,
+        ),
         scaffoldBackgroundColor: const Color(0xff040E1E),
         appBarTheme: const AppBarTheme(
           backgroundColor: Color(0xFFE5A122),
