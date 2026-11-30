@@ -1,42 +1,17 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:krs_app/providers/loader.dart';
-import 'package:krs_app/providers/textdecorator.dart';
-import 'package:krs_app/screens/loginsc.dart';
-import 'package:krs_app/services/auth.dart';
+import 'package:krs_app/core/error/result.dart';
+import 'package:krs_app/core/widgets/app_loader.dart';
+import 'package:krs_app/features/auth/domain/usecases/auth_usecases.dart';
+import 'package:krs_app/features/auth/presentation/pages/login_page.dart';
+import 'package:krs_app/features/auth/presentation/providers/auth_provider.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-class FakeAuthService extends AuthService {
-  Completer<Map<String, dynamic>>? pendingOtp;
-  bool otpSucceeds = true;
-  int otpRequests = 0;
-  String? resetEmail;
-  String? resetOtp;
-  String? resetPasswordValue;
-
-  @override
-  Future<Map<String, dynamic>> forgotPassword(String email) async {
-    otpRequests++;
-    return pendingOtp?.future ??
-        {'success': otpSucceeds, 'message': 'OTP response'};
-  }
-
-  @override
-  Future<Map<String, dynamic>> resetPassword(
-    String email,
-    String otp,
-    String newPassword,
-  ) async {
-    resetEmail = email;
-    resetOtp = otp;
-    resetPasswordValue = newPassword;
-    return {'success': true, 'message': 'Password reset'};
-  }
-}
+import 'helpers/fake_auth_repository.dart';
 
 void main() {
   setUpAll(() {
@@ -53,22 +28,34 @@ void main() {
 
   Future<LoaderProvider> openSheet(
     WidgetTester tester,
-    FakeAuthService auth, {
+    FakeAuthRepository repo, {
     GlobalKey<NavigatorState>? navigatorKey,
   }) async {
     final loader = LoaderProvider();
+    final authProvider = AuthProvider(
+      loginUseCase: LoginUseCase(repo),
+      signupUseCase: SignupUseCase(repo),
+      googleSignInUseCase: GoogleSignInUseCase(repo),
+      checkAuthStatusUseCase: CheckAuthStatusUseCase(repo),
+      forgotPasswordUseCase: ForgotPasswordUseCase(repo),
+      resetPasswordUseCase: ResetPasswordUseCase(repo),
+      logoutUseCase: LogoutUseCase(repo),
+      getCachedUserUseCase: GetCachedUserUseCase(repo),
+    );
+
     await tester.pumpWidget(
       MultiProvider(
         providers: [
-          ChangeNotifierProvider(create: (_) => OutlinedTextProvider()),
           ChangeNotifierProvider.value(value: loader),
+          ChangeNotifierProvider.value(value: authProvider),
         ],
         child: MaterialApp(
           navigatorKey: navigatorKey,
-          home: LoginScreen(authService: auth),
+          home: LoginPage(authProvider: authProvider),
         ),
       ),
     );
+
     await tester.ensureVisible(find.text('Forgot Password?'));
     await tester.tap(find.text('Forgot Password?'));
     await tester.pumpAndSettle();
@@ -83,20 +70,23 @@ void main() {
   testWidgets('reset preserves the password and closes after success', (
     tester,
   ) async {
-    final auth = FakeAuthService();
-    final loader = await openSheet(tester, auth);
+    final repo = FakeAuthRepository();
+    final loader = await openSheet(tester, repo);
+
     await tester.enterText(sheetFields().first, ' member@example.com ');
     await tester.tap(find.text('Send OTP'));
     await tester.pumpAndSettle();
+
     expect(find.text('Reset Password'), findsOneWidget);
     await tester.enterText(sheetFields().at(0), '123456');
     await tester.enterText(sheetFields().at(1), ' NewPassword1! ');
     await tester.ensureVisible(find.text('Submit'));
     await tester.tap(find.text('Submit'));
     await tester.pumpAndSettle();
-    expect(auth.resetEmail, 'member@example.com');
-    expect(auth.resetOtp, '123456');
-    expect(auth.resetPasswordValue, ' NewPassword1! ');
+
+    expect(repo.resetEmail, 'member@example.com');
+    expect(repo.resetOtp, '123456');
+    expect(repo.resetPasswordValue, ' NewPassword1! ');
     expect(find.byType(BottomSheet), findsNothing);
     expect(loader.isLoading, isFalse);
     expect(tester.takeException(), isNull);
@@ -105,40 +95,49 @@ void main() {
   testWidgets('failed OTP request leaves the form available for retry', (
     tester,
   ) async {
-    final auth = FakeAuthService()..otpSucceeds = false;
-    final loader = await openSheet(tester, auth);
+    final repo = FakeAuthRepository()..otpSucceeds = false;
+    final loader = await openSheet(tester, repo);
+
     await tester.enterText(sheetFields().first, 'member@example.com');
     await tester.tap(find.text('Send OTP'));
     await tester.pumpAndSettle();
+
     expect(find.text('Send OTP'), findsOneWidget);
     expect(find.text('Reset Password'), findsNothing);
     expect(loader.isLoading, isFalse);
-    auth.otpSucceeds = true;
+
+    repo.otpSucceeds = true;
     await tester.tap(find.text('Send OTP'));
     await tester.pumpAndSettle();
-    expect(auth.otpRequests, 2);
+
+    expect(repo.otpRequests, 2);
     expect(find.text('Reset Password'), findsOneWidget);
   });
 
   testWidgets('dismissing during a request clears the loader safely', (
     tester,
   ) async {
-    final auth =
-        FakeAuthService()..pendingOtp = Completer<Map<String, dynamic>>();
+    final repo =
+        FakeAuthRepository()
+          ..pendingForgotPassword = Completer<Result<String>>();
     final navigatorKey = GlobalKey<NavigatorState>();
-    final loader = await openSheet(tester, auth, navigatorKey: navigatorKey);
+    final loader = await openSheet(tester, repo, navigatorKey: navigatorKey);
+
     await tester.enterText(sheetFields().first, 'member@example.com');
     await tester.tap(find.text('Send OTP'));
     await tester.pump();
     expect(loader.isLoading, isTrue);
+
     final sendButton = tester.widget<TextButton>(
       find.widgetWithText(TextButton, 'Send OTP'),
     );
     expect(sendButton.onPressed, isNull);
+
     navigatorKey.currentState!.pop();
     await tester.pump(const Duration(seconds: 1));
-    auth.pendingOtp!.complete({'success': true, 'message': 'OTP sent'});
+    repo.pendingForgotPassword!.complete(const Success('OTP sent'));
     await tester.pumpAndSettle();
+
     expect(loader.isLoading, isFalse);
     expect(find.byType(BottomSheet), findsNothing);
     expect(tester.takeException(), isNull);
@@ -152,25 +151,31 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetViewInsets);
-    final auth = FakeAuthService();
-    await openSheet(tester, auth);
+
+    final repo = FakeAuthRepository();
+    await openSheet(tester, repo);
+
     await tester.enterText(sheetFields().first, 'member@example.com');
     await tester.tap(find.text('Send OTP'));
     await tester.pumpAndSettle();
+
     tester.view.viewInsets = const FakeViewPadding(bottom: 300);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+
     await tester.enterText(sheetFields().at(0), '123456');
     await tester.enterText(sheetFields().at(1), 'Password1!');
     await tester.ensureVisible(find.text('Submit'));
     await tester.pumpAndSettle();
+
     expect(
       tester.getBottomRight(find.text('Submit')).dy,
       lessThanOrEqualTo(268),
     );
     await tester.tap(find.text('Submit'));
     await tester.pumpAndSettle();
-    expect(auth.resetPasswordValue, 'Password1!');
+
+    expect(repo.resetPasswordValue, 'Password1!');
     expect(tester.takeException(), isNull);
   });
 }
